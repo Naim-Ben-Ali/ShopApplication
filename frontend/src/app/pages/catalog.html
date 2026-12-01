@@ -1,0 +1,138 @@
+<section class="hero wrap">
+  <div class="hero__copy fade-in">
+    <span class="eyebrow">Maison · Bureau · Audio · Sport · Beauté</span>
+    <h1 class="display">Peu d'objets,<br />mais des <em>bons</em>.</h1>
+  </div>
+  <aside class="hero__aside fade-in">
+    <p class="lead">
+      Une sélection courte d'objets du quotidien, fabriqués pour durer. Stock affiché en temps réel,
+      livraison offerte dès 200 DT.
+    </p>
+    <dl class="facts">
+      <div><dt class="num">{{ totalProducts() || '—' }}</dt><dd>références</dd></div>
+      <div><dt class="num">{{ categories().length || '—' }}</dt><dd>univers</dd></div>
+      <div><dt class="num">48h</dt><dd>livraison Grand Tunis</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<section class="wrap catalog" aria-labelledby="catalog-title">
+  <h2 id="catalog-title" class="sr-only">Catalogue</h2>
+
+  <div class="filters">
+    <div class="filters__row">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+        <span class="sr-only">Rechercher un produit</span>
+        <input #search type="search" placeholder="Rechercher un produit, une référence…" [value]="q()" (input)="onSearch(search.value)" />
+      </label>
+
+      <div class="filters__tools">
+        <label class="price">
+          <span class="sr-only">Prix minimum</span>
+          <input #min type="number" min="0" step="1" placeholder="Min DT" [value]="minPrice() ?? ''" (change)="onPrice('min', min.value)" />
+        </label>
+        <span class="muted dash">–</span>
+        <label class="price">
+          <span class="sr-only">Prix maximum</span>
+          <input #max type="number" min="0" step="1" placeholder="Max DT" [value]="maxPrice() ?? ''" (change)="onPrice('max', max.value)" />
+        </label>
+        <label class="check stock-toggle">
+          <input type="checkbox" [checked]="inStock()" (change)="update({ dispo: inStock() ? null : 1 })" />
+          En stock
+        </label>
+        <label class="sort">
+          <span class="sr-only">Trier par</span>
+          <select class="select" [value]="sort()" (change)="update({ tri: $any($event.target).value === 'newest' ? null : $any($event.target).value })">
+            @for (s of sorts; track s.value) {
+              <option [value]="s.value" [selected]="s.value === sort()">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="chips" role="tablist" aria-label="Catégories">
+      <button type="button" class="chip" role="tab" [class.active]="!category()" [attr.aria-selected]="!category()" (click)="update({ categorie: null })">
+        Tout <span class="count">{{ totalProducts() }}</span>
+      </button>
+      @for (c of categories(); track c.id) {
+        <button type="button" class="chip" role="tab" [class.active]="category() === c.slug" [attr.aria-selected]="category() === c.slug" (click)="update({ categorie: c.slug })">
+          {{ c.name }} <span class="count">{{ c.productCount }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="meta">
+    <p class="muted">
+      @if (result(); as r) {
+        <span class="num">{{ r.totalElements }}</span> produit{{ r.totalElements > 1 ? 's' : '' }}
+        @if (activeCategory(); as c) { dans <strong class="ink">{{ c.name }}</strong> }
+        @if (q()) { pour « <strong class="ink">{{ q() }}</strong> » }
+      }
+    </p>
+    @if (hasFilters()) {
+      <button type="button" class="link" (click)="reset()">Effacer les filtres</button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="form-error">{{ error() }}</div>
+  }
+
+  @if (loading() && !result()) {
+    <div class="grid">
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+        <div class="card-skel"><div class="skeleton" style="aspect-ratio: 1"></div><div class="skeleton" style="height: 14px; width: 60%"></div><div class="skeleton" style="height: 14px; width: 35%"></div></div>
+      }
+    </div>
+  } @else if (result(); as r) {
+    @if (r.content.length === 0) {
+      <div class="empty">
+        <span class="eyebrow">Aucun résultat</span>
+        <p class="h2">Rien ne correspond à cette recherche.</p>
+        <button type="button" class="btn btn--ghost" (click)="reset()">Voir tout le catalogue</button>
+      </div>
+    } @else {
+      <div class="grid" [class.grid--loading]="loading()">
+        @for (p of r.content; track p.id; let i = $index) {
+          <a class="card fade-in" [routerLink]="['/produit', p.id]" [style.animation-delay.ms]="i * 35">
+            <div class="card__media">
+              <app-product-visual [name]="p.name" [sku]="p.sku" [categorySlug]="p.categorySlug" [imageUrl]="p.imageUrl" [seed]="p.id" />
+              @if (p.stock === 0) {
+                <span class="tag tag--out card__badge">Rupture</span>
+              } @else if (p.lowStock) {
+                <span class="tag tag--warn card__badge">Plus que {{ p.stock }}</span>
+              }
+              @if (p.stock > 0) {
+                <button type="button" class="card__add" (click)="add($event, p)" [disabled]="adding() === p.id" [attr.aria-label]="'Ajouter ' + p.name + ' au panier'">
+                  {{ adding() === p.id ? '…' : '+ Ajouter' }}
+                </button>
+              }
+            </div>
+            <div class="card__body">
+              <div>
+                <span class="eyebrow">{{ p.categoryName }}</span>
+                <h3 class="card__name">{{ p.name }}</h3>
+              </div>
+              <span class="card__price num">{{ p.price | dt }}</span>
+            </div>
+          </a>
+        }
+      </div>
+
+      @if (r.totalPages > 1) {
+        <nav class="pager" aria-label="Pagination">
+          <button type="button" class="btn btn--ghost btn--sm" [disabled]="r.page === 0" (click)="goTo(r.page - 1)">← Précédent</button>
+          <div class="pager__nums">
+            @for (n of pages(); track n) {
+              <button type="button" class="pager__n num" [class.on]="n === r.page" (click)="goTo(n)" [attr.aria-current]="n === r.page ? 'page' : null">{{ n + 1 }}</button>
+            }
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" [disabled]="r.page >= r.totalPages - 1" (click)="goTo(r.page + 1)">Suivant →</button>
+        </nav>
+      }
+    }
+  }
+</section>
