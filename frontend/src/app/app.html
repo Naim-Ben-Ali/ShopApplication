@@ -1,0 +1,72 @@
+<a class="skip sr-only" href="#main">Aller au contenu</a>
+
+<header class="top" [class.top--admin]="inAdmin()">
+  <div class="wrap top__inner">
+    <a routerLink="/" class="brand" aria-label="Comptoir, accueil">
+      <span class="brand__mark" aria-hidden="true"><i></i></span>
+      <span class="brand__name">Comptoir</span>
+    </a>
+
+    <nav class="nav" [class.nav--open]="menuOpen()" aria-label="Navigation principale">
+      <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Catalogue</a>
+      @if (auth.isLoggedIn() && !auth.isAdmin()) {
+        <a routerLink="/mes-commandes" routerLinkActive="on">Mes commandes</a>
+      }
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="on">Back-office</a>
+      }
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/profil" routerLinkActive="on" class="nav__user">
+          <span class="avatar" aria-hidden="true">{{ firstName().charAt(0) }}</span>{{ firstName() }}
+        </a>
+        <button type="button" class="nav__logout" (click)="auth.logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/connexion" routerLinkActive="on">Connexion</a>
+        <a routerLink="/inscription" class="btn btn--sm nav__cta">Créer un compte</a>
+      }
+    </nav>
+
+    <div class="top__right">
+      @if (!auth.isAdmin()) {
+        <a routerLink="/panier" class="bag" aria-label="Panier, {{ cart.count() }} article(s)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          @if (cart.count() > 0) {
+            <span class="bag__count num">{{ cart.count() }}</span>
+          }
+        </a>
+      }
+      <button type="button" class="burger" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <router-outlet />
+</main>
+
+@if (!inAdmin()) {
+  <footer class="foot">
+    <div class="wrap foot__inner">
+      <div class="foot__brand">
+        <span class="h2">Comptoir<em>.</em></span>
+        <p class="muted">Des objets utiles, choisis avec soin et livrés partout en Tunisie.</p>
+      </div>
+      <div class="foot__cols">
+        <div>
+          <span class="eyebrow">Service</span>
+          <p>Livraison offerte dès 200 DT<br />Paiement à la livraison<br />Retours sous 14 jours</p>
+        </div>
+        <div>
+          <span class="eyebrow">Projet</span>
+          <p>Application de démonstration<br />Spring Boot · Angular · MySQL<br />© {{ year }}</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+}
+
+<app-toasts />
