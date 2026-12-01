@@ -1,0 +1,33 @@
+.auth { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100dvh - 68px); }
+.auth__side {
+  position: relative; overflow: hidden; background: var(--ink); color: var(--paper);
+  padding: clamp(32px, 5vw, 64px); display: flex; flex-direction: column; justify-content: space-between;
+}
+.auth__side .eyebrow { color: rgba(244,241,234,.55); }
+.auth__quote { font: 400 clamp(34px, 3.6vw, 52px)/1.02 var(--serif); letter-spacing: -.015em; margin: 0; max-width: 14ch; }
+.auth__quote em { color: #e8a184; }
+.auth__orb { position: absolute; right: -80px; top: 14%; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9643c, #7d2f14 70%); opacity: .9; }
+.auth__orb--2 { right: 140px; top: 52%; width: 120px; height: 120px; background: radial-gradient(circle at 35% 30%, #e9e2d3, #a8a08c 75%); }
+.auth__note { position: relative; font-size: 13px; color: rgba(244,241,234,.6); max-width: 34ch; }
+.auth__main { display: grid; place-items: center; padding: 48px var(--gutter); }
+.auth__form { width: 100%; max-width: 400px; display: grid; gap: 18px; }
+.auth__form .h1 { margin: 10px 0 4px; }
+.auth__form > p { margin: 0 0 8px; color: var(--ink-2); }
+.auth__alt { text-align: center; font-size: 14px; color: var(--ink-3); margin-top: 6px; }
+.demo { display: grid; gap: 8px; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius-md); font-size: 13px; color: var(--ink-2); }
+.demo__row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.pw { position: relative; }
+.pw .input { padding-right: 70px; }
+.pw button { position: absolute; right: 8px; top: 8px; height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--paper-2); font-size: 12px; cursor: pointer; }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.meter i { height: 3px; border-radius: 3px; background: var(--line); transition: background 200ms; }
+.meter[data-s='1'] i:nth-child(-n+1) { background: var(--danger); }
+.meter[data-s='2'] i:nth-child(-n+2) { background: var(--warn); }
+.meter[data-s='3'] i { background: var(--ok); }
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; min-height: 0; }
+  .auth__side { min-height: 200px; }
+  .auth__orb { width: 200px; height: 200px; right: -50px; top: 10%; }
+  .auth__orb--2 { display: none; }
+  .auth__note { display: none; }
+}
