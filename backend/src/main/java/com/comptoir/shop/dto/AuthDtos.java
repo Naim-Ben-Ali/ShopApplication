@@ -18,6 +18,7 @@ public final class AuthDtos {
             String fullName,
             @NotBlank(message = "L'email est obligatoire")
             @Email(message = "Format d'email invalide")
+            @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$", message = "Format d'email invalide")
             String email,
             @NotBlank(message = "Le mot de passe est obligatoire")
             @Size(min = 8, max = 64, message = "Le mot de passe doit contenir entre 8 et 64 caractères")

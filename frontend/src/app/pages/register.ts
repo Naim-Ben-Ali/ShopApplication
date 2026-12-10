@@ -37,7 +37,7 @@ import { ToastService } from '../core/toast.service';
           <div class="field">
             <label for="email">Email</label>
             <input id="email" class="input" type="email" formControlName="email" autocomplete="email" [class.invalid]="show('email')" />
-            @if (show('email')) { <span class="error-text">{{ server()['email'] || 'Saisissez un email valide.' }}</span> }
+            @if (show('email')) { <span class="error-text">{{ server()['email'] || "Format d'email invalide." }}</span> }
           </div>
           <div class="field">
             <label for="password">Mot de passe</label>
@@ -71,7 +71,7 @@ export class RegisterPage {
 
   readonly form = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, Validators.email, Validators.pattern(/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/)]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(64), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)]],
   });
 
