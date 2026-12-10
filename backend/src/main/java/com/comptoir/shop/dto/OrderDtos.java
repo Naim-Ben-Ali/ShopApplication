@@ -20,7 +20,7 @@ public final class OrderDtos {
     public record CheckoutRequest(
             @NotBlank(message = "Le nom du destinataire est obligatoire") @Size(max = 100) String recipientName,
             @NotBlank(message = "Le téléphone est obligatoire")
-            @Pattern(regexp = "^[0-9 +]{8,15}$", message = "Numéro de téléphone invalide (8 a 15 chiffres)")
+            @Pattern(regexp = "^\\+?[0-9](?: ?[0-9]){7,14}$", message = "Numéro de téléphone invalide (8 a 15 chiffres)")
             String phone,
             @NotBlank(message = "L'adresse de livraison est obligatoire")
             @Size(min = 5, max = 255, message = "L'adresse doit contenir entre 5 et 255 caractères")
