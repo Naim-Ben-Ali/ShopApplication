@@ -35,7 +35,7 @@ public final class AuthDtos {
             @NotBlank(message = "Le nom complet est obligatoire")
             @Size(min = 3, max = 100, message = "Le nom doit contenir entre 3 et 100 caractères")
             String fullName,
-            @Pattern(regexp = "^$|^[0-9 +]{8,15}$", message = "Numéro de téléphone invalide")
+            @Pattern(regexp = "^$|^\\+?[0-9](?: ?[0-9]){7,14}$", message = "Numéro de téléphone invalide")
             String phone,
             @Size(max = 255) String address) {
     }

@@ -41,7 +41,7 @@ const CITIES = ['Tunis', 'Ariana', 'Ben Arous', 'La Manouba', 'Nabeul', 'Bizerte
               <div class="field">
                 <label for="phone">Téléphone</label>
                 <input id="phone" class="input" formControlName="phone" inputmode="tel" placeholder="20 123 456" [class.invalid]="bad('phone')" />
-                @if (bad('phone')) { <span class="error-text">{{ server()['phone'] || '8 à 15 chiffres.' }}</span> }
+                @if (bad('phone')) { <span class="error-text">{{ server()['phone'] || 'Numéro de téléphone invalide (8 à 15 chiffres).' }}</span> }
               </div>
             </div>
             <div class="field">
@@ -121,7 +121,7 @@ export class CheckoutPage implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     recipientName: [this.auth.user()?.fullName ?? '', [Validators.required, Validators.maxLength(100)]],
-    phone: [this.auth.user()?.phone ?? '', [Validators.required, Validators.pattern(/^[0-9 +]{8,15}$/)]],
+    phone: [this.auth.user()?.phone ?? '', [Validators.required, Validators.pattern(/^\+?[0-9](?: ?[0-9]){7,14}$/)]],
     shippingAddress: [this.auth.user()?.address ?? '', [Validators.required, Validators.minLength(5), Validators.maxLength(255)]],
     city: ['', Validators.required],
   });
